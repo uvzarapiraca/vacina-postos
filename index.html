@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postos de Vacinação Antirrábica 2025</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+        input, select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #0046ad;
+            color: white;
+            cursor: pointer;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #e6f7ff;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Postos de Vacinação Antirrábica 2025</h1>
+
+<div class="controls">
+    <label for="search">Buscar:</label>
+    <input type="text" id="search" placeholder="Digite rua, bairro, ponto...">
+
+    <label for="bairroFilter">Filtrar por bairro:</label>
+    <select id="bairroFilter">
+        <option value="">Todos os bairros</option>
+    </select>
+</div>
+
+<table id="postosTable">
+    <thead>
+        <tr>
+            <th>Nº</th>
+            <th>Bairro</th>
+            <th>Endereço</th>
+            <th>Local/Ponto</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        <!-- Dados serão inseridos via JavaScript -->
+    </tbody>
+</table>
+
+<script>
+    const postos = [
+        { numero: 1, bairro: "ALTO DO CRUZEIRO", endereco: "PÇ. LIONS", local: "PRAÇA LIONS" },
+        { numero: 2, bairro: "ALTO DO CRUZEIRO", endereco: "R. GOV. LUIS CAVALCANTE", local: "ESCOLA COSTA REGO" },
+        { numero: 3, bairro: "BAIXA DA ONÇA", endereco: "R. MARCELINO ALEXANDRE", local: "UBS BAIXA DA ONÇA" },
+        { numero: 4, bairro: "BAIXA GRANDE", endereco: "R. PEDRO LIVINO", local: "PRAÇA DO PIRULITO" },
+        { numero: 5, bairro: "BAIXA GRANDE", endereco: "R. EXP. BRASILEIRO", local: "ANEXO S.M.S" },
+        { numero: 6, bairro: "BAIXÃO", endereco: "PÇ. SANTO DUMOND", local: "PRAÇA SANTO DUMOND" },
+        { numero: 7, bairro: "BATINGAS", endereco: "AV. N. SRA DAS GRAÇAS", local: "UBS (BATINGAS)" },
+        { numero: 8, bairro: "BATINGAS", endereco: "AV. N. SRA DAS GRAÇAS", local: "ASSOCIAÇÃO" },
+        { numero: 9, bairro: "BOA VISTA", endereco: "AL 485", local: "AO LADO DA COCA COLA" },
+        { numero: 10, bairro: "BOA VISTA", endereco: "AV. V. JOÃO SATURNINO DE ALM.", local: "ESCOLA JOÃO SATURNINO" },
+        { numero: 11, bairro: "BOA VISTA", endereco: "AV. N. SRA DAS GRAÇAS", local: "CENTRO DIOCESANO" },
+        { numero: 12, bairro: "BOA VISTA", endereco: "AL 485", local: "RESIDENCIAL BEM VIVER (PROXIMO A PORTARIA)" },
+        { numero: 13, bairro: "BOM SUCESSO", endereco: "R. OITO/VINTE E SETE", local: "ESCOLA PROF. LINDINALVA" },
+        { numero: 14, bairro: "BOM SUCESSO", endereco: "R. ALVORADA", local: "UBS (BOM SUCESSO)" },
+        { numero: 15, bairro: "BOM SUCESSO", endereco: "R. TERTULIANO BERNADO DE OLIV.", local: "MERCADINHO CABO ERIVALDO" },
+        { numero: 16, bairro: "BRASÍLIA", endereco: "R. BRASILIA", local: "ESCOLA 31 DE MARÇO" },
+        { numero: 17, bairro: "BRASÍLIA", endereco: "R. SANTA RITA", local: "UBS DANIEL HOULLY" },
+        { numero: 18, bairro: "BRASÍLIA", endereco: "R. NOSSA SRA DA SALETE", local: "UBS 4° CENTRO" },
+        { numero: 19, bairro: "CACIMBAS", endereco: "PÇ. ROSENDO LIMA", local: "PRAÇA ROSENDO LIMA" },
+        { numero: 20, bairro: "CACIMBAS", endereco: "PÇ. CACIMBAS", local: "PRAÇA CACIMBAS" },
+        { numero: 21, bairro: "CACIMBAS", endereco: "R. MANOEL LUCIO", local: "ESCOLA MANOEL LUCIO" },
+        { numero: 22, bairro: "CAITITUS", endereco: "PÇ. MARCIANO FERREIRA MARCEDO", local: "PRAÇA CAITITUS" },
+        { numero: 23, bairro: "CANAFÍSTULA", endereco: "PÇ. HIGINO VITAL", local: "PÇ. HIGINO VITAL" },
+        { numero: 24, bairro: "CANAFÍSTULA", endereco: "R. PROF. MARIA BISPO", local: "CONJ. FREI DAMIAO (TERRENO DA IGREJA)" },
+        { numero: 25, bairro: "CANAFÍSTULA", endereco: "ROD. AL 220", local: "UNIDADE DE VIGILANCIA EM ZOONOSES - UVZ" },
+        { numero: 26, bairro: "CANAFÍSTULA", endereco: "R. ALBERTO ALVES ESQUINA COM A RUA VAITER LEANDRO", local: "CONJ. ALFAVILLE" },
+        { numero: 27, bairro: "CANAFÍSTULA", endereco: "R. ANTONIO FELICIANO", local: "PÇ. BAIXA VERDE" },
+        { numero: 28, bairro: "CANAFÍSTULA", endereco: "R. ANTONIO SIMAO", local: "PROXIMO AO RESD. CAMPO GRANDE" },
+        { numero: 29, bairro: "CAPIATÃ", endereco: "R. DOM FELICIO VASCONCELOS", local: "CENTRO UNIVERSITÁRIO MAURICIO DE NASSAU" },
+        { numero: 30, bairro: "CAVACO", endereco: "CRUZAMENTO DA RUA PEDRO ALEXANDRE E RUA ÂNGELO SOBRINHO", local: "CAVAQUINHO" },
+        { numero: 31, bairro: "CAVACO", endereco: "EM FRENTE, IGREJA MATRIZ N. SRA. DAS GRAÇAS", local: "PÇ. ANTÔNIO V. DE OLIVEIRA" },
+        { numero: 32, bairro: "CENTRO", endereco: "R. JOSÉ ESTUDANTE DE OLIVEIRA", local: "COLÉGIO BOM CONSELHO" },
+        { numero: 33, bairro: "CENTRO", endereco: "PÇ. SENHOR DO BOMFIM", local: "PÇ. SENHOR DO BOMFIM (PÇ DOS CURIS)" },
+        { numero: 34, bairro: "ELDORADO", endereco: "EM FRENTE AO MASTER SUPERMERCADO,PÇ. CÂMARA JR", local: "PÇ. CÂMARA JR" },
+        { numero: 35, bairro: "GUARIBAS", endereco: "AV. V. JOÃO SATURNINO DE ALMEIDA", local: "PÇ. EST. JOSÉ IVANILDO CARDOSO (PÇ DAS GUARIBAS)" },
+        { numero: 36, bairro: "JARDIM ESPERANÇA", endereco: "R. EXP. BRASILEIRO", local: "PRAÇA MARIA DAS DORES (COHAB VELHA)" },
+        { numero: 37, bairro: "JARDIM TROPICAL", endereco: "AV. GOV. ANTONIO SEMÃO L. FILHO", local: "PÇ AFRANIO SALGADO L. (PÇ. DA RODOVIÁRIA)" },
+        { numero: 38, bairro: "JOÃO PAULO II", endereco: "R. TERESOPOLIS (PRÓXIMO DA FEIRA DA TROCA)", local: "CAPELA SAO JOAO PAULO II (IGREJA DO MANINHO)" },
+        { numero: 39, bairro: "MANOEL TELES", endereco: "R. MANÉ GARRINCHA", local: "ESCOLA JESUS REDENTOR" },
+        { numero: 40, bairro: "MANOEL TELES", endereco: "R. MANOEL LUCINDO DA SILVA", local: "UBS MANOEL TELES" },
+        { numero: 41, bairro: "MASSARANDUBA", endereco: "AL 115", local: "CONJ. AROEIRA" },
+        { numero: 42, bairro: "MASSARANDUBA", endereco: "AL 115", local: "CONJ. NOSSA SENHORA APARECIDA" },
+        { numero: 43, bairro: "MASSARANDUBA", endereco: "R. AMELIA NUNES CORREIA", local: "QUATI" },
+        { numero: 44, bairro: "MASSARANDUBA", endereco: "R. AMELIA NUNES CORREIA", local: "AQUABOOL" },
+        { numero: 45, bairro: "MASSARANDUBA", endereco: "AL 115", local: "PRAÇA EM FRENTE A UFAL" },
+        { numero: 46, bairro: "MASSARANDUBA", endereco: "ROD AL 115 (APÓS CAMPOS UFAL)", local: "ASSOCIAÇÃO COMUNITARIA DOS MORADORES (RESD. AGRESTE)" },
+        { numero: 47, bairro: "NILO COELHO", endereco: "R. PEDRO ALEXANDRE C/ RUA Q. D.", local: "RESIDENCIAL LUAR DO CAVACO" },
+        { numero: 48, bairro: "NILO COELHO", endereco: "R. TIBURCIO VALERIANO.", local: "BARRIGUDA TERRENO EM FRENTE A IGREJA" },
+        { numero: 49, bairro: "NILO COELHO", endereco: "R. PAINEIRAS", local: "PRAÇA JD. DAS PAINEIRAS" },
+        { numero: 50, bairro: "NILO COELHO", endereco: "R. PEDRO ALEXANDRE", local: "ANTIGO SITIO BREU" },
+        { numero: 51, bairro: "NOVA ESPERANÇA", endereco: "R. DJALMA M. SANTANA", local: "ESC. ZÉLIA BARBOSA" },
+        { numero: 52, bairro: "NOVO HORIZONTE", endereco: "R. JOSE ARANDA VALERIANO", local: "PÇ. ANTONIO BARBOSA" },
+        { numero: 53, bairro: "OLHO DAGUA DOS CAZUZINHOS", endereco: "R. ASSUNÇÃO DE N. SENHORA ( EM FRENTE AO DIEGO RAÇÕES)", local: "RESIDENCIAL LAGOS DO SUL" },
+        { numero: 54, bairro: "OLHO DAGUA DOS CAZUZINHOS", endereco: "RESID. BRISA DO LAGO (RUA PRINCIPAL)", local: "UBS" },
+        { numero: 55, bairro: "OLHO DAGUA DOS CAZUZINHOS", endereco: "RESID. VALE DA PERUCABA", local: "ÚLTIMA PRAÇA DA RUA PRINCIPAL VIZINHO AO PONTO DE ÔNIBUS" },
+        { numero: 56, bairro: "OLHO DAGUA DOS CAZUZINHOS", endereco: "PÇ LAGO JOÃO DA SILVA", local: "PÇ LAGO JOÃO DA SILVA" },
+        { numero: 57, bairro: "PAU D ARCO", endereco: "AVENIDA JOSUÉ MESSIAS", local: "ASSOCIAÇÃO QUILOMBOLA" },
+        { numero: 58, bairro: "PAU D ARCO", endereco: "AVENIDA JOSUÉ MESSIAS", local: "PRAÇA DO PAU D ARCO" },
+        { numero: 59, bairro: "PLANALTO", endereco: "CONJUNTO, R. NOSSA SRA. APARECIDA", local: "UBS PLANALTO" },
+        { numero: 60, bairro: "PLANALTO", endereco: "R. CAMPO GRANDE", local: "ESCOLA JOÃO BATISTA PEREIRA DA SILVA" },
+        { numero: 61, bairro: "PRIMAVERA", endereco: "R. MARECHAL COSTA E SILVA", local: "PRAÇA GENOINO ANTONIO DA SILVA" },
+        { numero: 62, bairro: "PRIMAVERA", endereco: "R. PEDRA ALVAREZ CABRAL", local: "UBS PRIMAVERA" },
+        { numero: 63, bairro: "SANTA EDWIGES", endereco: "R. JOÃO FERREIRA DE ALBUQUERQUE", local: "ESCOLA CARLOS ALBERTO" },
+        { numero: 64, bairro: "SANTA EDWIGES", endereco: "R. DOS PALMARES", local: "PÇ ANTONIO LAURINDO" },
+        { numero: 65, bairro: "SANTA ESMERALDA", endereco: "R. OLIVIA BRITO DE ALMEIDA", local: "PÇ. ALEXANDRINA" },
+        { numero: 66, bairro: "SÃO LUIZ I", endereco: "R. ODILON ARAUJO AMORIM", local: "UBS 1ª CENTRO" },
+        { numero: 67, bairro: "SÃO LUIZ I", endereco: "R. DOM PEDRO II", local: "IGREJINHA LUIZ GONZAGA" },
+        { numero: 68, bairro: "SÃO LUIZ II", endereco: "R. EUCLIDES MARQUES DE SÁ/PÇ JURACI CAMELO DOS SANTOS", local: "PÇ JURACI CAMELO DOS SANTOS" },
+        { numero: 69, bairro: "SENADOR TEOTONIO VILELA", endereco: "PÇ ANTONIO SOUZA/R. SÃO PEDRO", local: "PRAÇA SÃO PEDRO" },
+        { numero: 70, bairro: "SENADOR ARNON DE MELO", endereco: "MANGABEIRA (RUA PROJETADA)", local: "ESC. DE ENSINO FUNDAMENTAL DOM CONSTANTINO LUERS" },
+        { numero: 71, bairro: "SENADOR ARNON DE MELO", endereco: "R. GILBERTO FELIX", local: "PRAÇA ARNON DE MELO (PROXIMO UBS)" },
+        { numero: 72, bairro: "SITIO CARRASCO", endereco: "SITIO CARRASCO", local: "ASSOCIAÇÃO QUILOMBOLA" },
+        { numero: 73, bairro: "VERDES CAMPOS", endereco: "R. OSMAM CAVALCANTE", local: "CRECHE VERDES CAMPOS" },
+        { numero: 74, bairro: "VILA APARECIDA", endereco: "VILA APARECIDA", local: "UBS VILA APARECIDA" },
+        { numero: 75, bairro: "VILA BANANEIRA", endereco: "PRAÇA SÃO PEDRO", local: "PRÓXIMO A IGREJA (PRAÇA SÃO LUCAS)" },
+        { numero: 76, bairro: "VILA BANANEIRA", endereco: "R. SANTOS ANTONIO", local: "UBS (BANANEIRA)" },
+        { numero: 77, bairro: "VILA CANAÃ", endereco: "R. ANTONIO JUVINO DA SILVA", local: "PÇ. ANTONIO JUVINO DA SILVA" },
+        { numero: 78, bairro: "VILA CANGANDU", endereco: "VILA CANGANDU", local: "ASSOCIAÇÃO" },
+        { numero: 79, bairro: "VILA CANGANDU", endereco: "VILA CANGANDU", local: "EM FRENTE AO DEPOSITO DE BEBIDA DO FLAVIO" },
+        { numero: 80, bairro: "VILA CANGANDU", endereco: "VILA CANGANDU", local: "CANGANDU DE BAIXO EM FRENTE AO MERCADINHO" },
+        { numero: 81, bairro: "VILA CAPIM", endereco: "R. VANDERLY VALFRIDO", local: "EM FRENTE A IGREJA" },
+        { numero: 82, bairro: "VILA CAPIM", endereco: "VILA CAPIM", local: "ZE DO PEDRO" },
+        { numero: 83, bairro: "VILA CAPIM", endereco: "UMBUZEIRO", local: "UMBUZEIRO" },
+        { numero: 84, bairro: "VILA FERNANDES", endereco: "R. ANGELO SOBRINHO", local: "UBS VILA FERNANDES" },
+        { numero: 85, bairro: "VILA SÃO FRANCISCO", endereco: "R. SÃO FRANCISCO", local: "UBS VILA SÃO FRANCISCO" },
+        { numero: 86, bairro: "VILA SÃO JOSÉ", endereco: "PÇ. CENTRAL", local: "PRAÇA EM FRENTE A IGREJA VILA SÃO JOSÉ" },
+        { numero: 87, bairro: "ZÉLIA BARBOSA", endereco: "R. JOSÉ DE OLIVEIRA LIMA", local: "UBS ZELIA BARBOSA" },
+        { numero: 88, bairro: "ZÉLIA BARBOSA", endereco: "R. MIGUEL CORREIRA DE AMORIM", local: "ANEXO-ESCOLA DE ENS. FUND. PROF. JAYME DE ALTAVILLA" },
+        { numero: 89, bairro: "ZÉLIA BARBOSA", endereco: "PÇ. LAGO DA PERUCABA", local: "PROXIMO A ACADEMIA DE SAUDE LAGO DA PERUCABA" }
+    ];
+
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('search');
+    const bairroFilter = document.getElementById('bairroFilter');
+
+    // Preencher select de bairros
+    const bairros = [...new Set(postos.map(p => p.bairro))].sort();
+    bairros.forEach(bairro => {
+        const option = document.createElement('option');
+        option.value = bairro;
+        option.textContent = bairro;
+        bairroFilter.appendChild(option);
+    });
+
+    function renderTable(data) {
+        tableBody.innerHTML = '';
+        data.forEach(posto => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${posto.numero}</td>
+                <td>${posto.bairro}</td>
+                <td>${posto.endereco}</td>
+                <td>${posto.local}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedBairro = bairroFilter.value;
+
+        const filtered = postos.filter(posto => {
+            const matchSearch = 
+                posto.bairro.toLowerCase().includes(searchTerm) ||
+                posto.endereco.toLowerCase().includes(searchTerm) ||
+                posto.local.toLowerCase().includes(searchTerm);
+            
+            const matchBairro = selectedBairro === '' || posto.bairro === selectedBairro;
+
+            return matchSearch && matchBairro;
+        });
+
+        renderTable(filtered);
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    bairroFilter.addEventListener('change', filterTable);
+
+    // Inicializar tabela
+    renderTable(postos);
+</script>
+
+</body>
+</html>
